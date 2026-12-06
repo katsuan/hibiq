@@ -1,0 +1,75 @@
+/* ひびく（HibiQ）の見た目。色は :root でまとめて変える。部品は Q キット（oqrn/shared/ui.css） */
+:root {
+  --accent: #3b4a8c; /* 藍色（アイコンと同じ） */
+  --font: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+
+  --ls-accent: #3b4a8c;
+  --ls-accent-strong: #2e3b74;
+  --ls-accent-soft: #e9ebf6;
+  --ls-accent-ink: #34427f;
+  --ls-bg: #f6f6fa;
+  --ls-font: var(--font);
+  --ls-tabs-bg: #e6e7f0;
+
+  /* 切りぬく所の色（js/trim.js が読む） */
+  --trim-accent: var(--ls-accent);
+  --trim-ink: #8c90a6;
+}
+
+html { background-color: #f6f6fa; }
+body { margin: 0; font-family: var(--font); color: var(--ls-text); background: var(--ls-bg); -webkit-tap-highlight-color: transparent; }
+
+.page { display: grid; gap: var(--ls-space-m); max-width: 560px; margin: 0 auto; padding: var(--ls-space-l) var(--ls-space-m) var(--ls-space-l); }
+.ls-brand-icon { width: 28px; height: 28px; border-radius: 7px; }
+.ls-label small { font-weight: 400; color: var(--ls-faint); }
+.source { display: grid; gap: var(--ls-space-s); }
+.file-button { cursor: pointer; }
+
+/* 動画のいまの場面 */
+.media video { display: block; width: 100%; max-height: 32vh; border-radius: var(--ls-radius-md); background: #000; object-fit: contain; }
+
+/* 切りぬく所 */
+#trimPanel { display: grid; gap: var(--ls-space-s); }
+.trim { display: block; width: 100%; height: 88px; border-radius: var(--ls-radius-sm); background: var(--ls-surface-sub); touch-action: none; cursor: ew-resize; }
+.trim-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ls-space-s); }
+.sel-text { flex: 1 0 100%; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ls-subtext); }
+.nudge { display: inline-flex; align-items: center; gap: var(--ls-space-xs); }
+.nudge-label { font-size: 13px; color: var(--ls-subtext); }
+
+/* できあがりの見本：タブといっしょに上に止めて、設定を変えながら見られるように */
+.preview { position: sticky; top: 0; z-index: 5; display: grid; gap: var(--ls-space-xs); padding: var(--ls-space-s) 0; background: var(--ls-bg); }
+.preview-frame { display: grid; place-items: center; height: 30vh; min-height: 184px; border: 1px solid var(--ls-line); border-radius: var(--ls-radius-md); background: var(--ls-surface); overflow: hidden; }
+.preview-frame canvas { display: block; max-width: calc(100% - 16px); max-height: calc(100% - 16px); width: auto; height: auto; }
+/* すけた背景のときは、絵の後ろだけ市松もよう */
+.preview-frame canvas.is-clear {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e9e7e1 25%, transparent 25%),
+    linear-gradient(-45deg, #e9e7e1 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e9e7e1 75%),
+    linear-gradient(-45deg, transparent 75%, #e9e7e1 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+.preview-frame canvas.is-tall { border-radius: var(--ls-radius-sm); }
+.preview-note { margin: 0; }
+/* タブは見本といっしょに止まるので、タブだけでは止めない */
+.preview .ls-tabs { position: static; margin: 0; }
+
+.tab-body { display: grid; gap: var(--ls-space-m); }
+
+/* スライダー */
+.range { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); align-items: center; gap: var(--ls-space-s); }
+.range .ls-label { margin: 0; }
+.range input { width: 100%; margin: 0; accent-color: var(--ls-accent); }
+
+/* 色を選ぶ所の「自分の色」 */
+.ls-swatch.is-custom input[type="color"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
+
+/* iPhone で入力欄に触れたとき、大きくならないように（16px 以上） */
+.ls-input { font-size: 16px; }
+
+@media (prefers-color-scheme: dark) {
+  :root[data-ls-dark="auto"] { --trim-ink: #6f7286; }
+  :root[data-ls-dark="auto"] { background-color: #121116; }
+}

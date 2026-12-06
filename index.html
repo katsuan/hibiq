@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja" data-ls-dark="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ひびく｜声のかたち</title>
+<meta name="description" content="ひびく（HibiQ）。産声・はじめての言葉・大切な言葉の声を、波形のイラストにします。動画や音声から使う所を切りぬいて、待ち受けや LINE スタンプの大きさで保存できます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひびく（HibiQ）">
+<meta property="og:title" content="ひびく｜声のかたち">
+<meta property="og:description" content="産声・はじめての言葉を、波形のイラストに">
+<meta property="og:url" content="https://katsuan.github.io/hibiq/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://katsuan.github.io/hibiq/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)">
+<!-- アイコン・ロゴ・OGP は tools/icon.py で作る -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 画面の字（丸ゴシック）と、言葉の字（js/scene.js の FONTS） -->
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Mochiy+Pop+One&family=Yomogi&family=Shippori+Mincho:wght@600&display=swap" rel="stylesheet">
+<!-- Q キット（おくるんの共通部品）。色は style.css の :root で、ひびくの藍色に -->
+<link rel="stylesheet" href="https://katsuan.github.io/oqrn/shared/ui.css?v=20261117232934">
+<script src="https://katsuan.github.io/oqrn/shared/ui.js?v=20261117232934" defer></script>
+<link rel="stylesheet" href="style.css?v=202612062037">
+</head>
+<body class="ls-has-sendbar">
+<main class="page">
+  <header class="ls-brand">
+    <h1 class="ls-brand-name"><img class="ls-brand-icon" src="icon.svg" alt="" width="28" height="28">ひびく</h1>
+    <img class="ls-brand-logo" src="logo.svg" alt="HibiQ" height="28">
+  </header>
+  <p class="ls-brand-copy">大切な声を、かたちに残す</p>
+
+  <!-- 音をえらぶ -->
+  <section class="ls-panel source">
+    <div class="ls-actions">
+      <label class="ls-button is-primary file-button">
+        <span class="ls-icon" data-icon="video" aria-hidden="true"></span>動画・音声をえらぶ
+        <input id="file" type="file" accept="video/*,audio/*,.m4a,.mp3,.wav,.mov,.mp4,.aac,.caf" hidden>
+      </label>
+      <button id="rec" class="ls-button" type="button"><span class="ls-icon" data-icon="mic" aria-hidden="true"></span><span id="recLabel">その場で録音</span></button>
+    </div>
+    <p id="sourceStatus" class="ls-hint" aria-live="polite">産声・はじめての言葉などが入った動画から、声の所だけを切りぬきます。音はこの端末の中で読むだけで、どこにも送りません。</p>
+    <!-- 動画のときは、いまの場面を見せる（切りぬく所を見つけやすく） -->
+    <div id="mediaBox" class="media" hidden></div>
+  </section>
+
+  <!-- 形式が読めないとき：再生しながら読みとる -->
+  <section id="capture" class="ls-panel" hidden>
+    <p class="ls-hint">この形式は、そのままでは読めませんでした。動画を動かして、使いたい声の少し前で「再生して読みとる」を押してください（30秒まで）。</p>
+    <div class="ls-actions">
+      <button id="captureStart" class="ls-button is-primary" type="button"><span class="ls-icon" data-icon="play" aria-hidden="true"></span>再生して読みとる</button>
+      <button id="captureStop" class="ls-button" type="button" hidden><span class="ls-icon" data-icon="close" aria-hidden="true"></span>ここでやめる</button>
+    </div>
+  </section>
+
+  <!-- 切りぬく -->
+  <section id="trimPanel" class="ls-panel" hidden>
+    <canvas id="trim" class="trim" aria-label="使う所（左右のつまみで、はじめとおわりを決める）"></canvas>
+    <div class="trim-row">
+      <span id="selText" class="sel-text">0:00.0〜0:00.0</span>
+      <span class="nudge" aria-label="はじめを動かす">
+        <button class="ls-icon-button" type="button" data-nudge="start" data-by="-0.1" aria-label="はじめを0.1秒前へ"><span class="ls-icon" data-icon="back" aria-hidden="true"></span></button>
+        <span class="nudge-label">はじめ</span>
+        <button class="ls-icon-button" type="button" data-nudge="start" data-by="0.1" aria-label="はじめを0.1秒後へ"><span class="ls-icon" data-icon="next" aria-hidden="true"></span></button>
+      </span>
+      <span class="nudge" aria-label="おわりを動かす">
+        <button class="ls-icon-button" type="button" data-nudge="end" data-by="-0.1" aria-label="おわりを0.1秒前へ"><span class="ls-icon" data-icon="back" aria-hidden="true"></span></button>
+        <span class="nudge-label">おわり</span>
+        <button class="ls-icon-button" type="button" data-nudge="end" data-by="0.1" aria-label="おわりを0.1秒後へ"><span class="ls-icon" data-icon="next" aria-hidden="true"></span></button>
+      </span>
+    </div>
+    <div class="ls-actions">
+      <button id="play" class="ls-button" type="button"><span class="ls-icon" data-icon="play" aria-hidden="true"></span><span id="playLabel">聞く</span></button>
+      <button id="findVoice" class="ls-button" type="button"><span class="ls-icon" data-icon="search" aria-hidden="true"></span>声を探す</button>
+      <button id="zoom" class="ls-button" type="button" aria-pressed="false"><span class="ls-icon" data-icon="view" aria-hidden="true"></span><span id="zoomLabel">寄せて見る</span></button>
+      <button id="saveWav" class="ls-button" type="button"><span class="ls-icon" data-icon="save" aria-hidden="true"></span>この音を保存</button>
+    </div>
+    <p id="wavStatus" class="ls-hint" aria-live="polite">選んだ所の音だけを、音のファイル（WAV）で残せます。</p>
+  </section>
+
+  <!-- できあがりの見本とタブ（変えながら見られるよう、いっしょに上に止める。別々に止めると、タブが見本の上に重なる） -->
+  <div class="preview">
+    <div id="previewFrame" class="preview-frame">
+      <canvas id="preview" aria-label="できあがりの見本"></canvas>
+    </div>
+    <p id="previewNote" class="ls-hint preview-note"></p>
+    <div class="ls-tabs" role="tablist" aria-label="変えるもの">
+      <button class="ls-tab" type="button" role="tab" data-tab="shape" aria-selected="true"><span class="ls-icon" data-icon="waves" aria-hidden="true"></span>形</button>
+      <button class="ls-tab" type="button" role="tab" data-tab="words" aria-selected="false"><span class="ls-icon" data-icon="type" aria-hidden="true"></span>言葉</button>
+      <button class="ls-tab" type="button" role="tab" data-tab="color" aria-selected="false"><span class="ls-icon" data-icon="palette" aria-hidden="true"></span>色</button>
+      <button class="ls-tab" type="button" role="tab" data-tab="use" aria-selected="false"><span class="ls-icon" data-icon="image" aria-hidden="true"></span>使い道</button>
+    </div>
+  </div>
+
+  <section class="ls-panel tab-body" data-body="shape">
+    <div id="styleChips" class="ls-chips" role="radiogroup" aria-label="形"></div>
+    <label class="range"><span class="ls-label">こまかさ</span><input id="count" type="range" min="16" max="160" step="4"></label>
+    <label class="range"><span class="ls-label">太さ</span><input id="thick" type="range" min="0" max="1" step="0.05"></label>
+    <label class="range"><span class="ls-label">なめらか</span><input id="smooth" type="range" min="0" max="1" step="0.05"></label>
+    <label class="range"><span class="ls-label">大きさ</span><input id="size" type="range" min="0.4" max="1" step="0.02"></label>
+    <div id="alignRow" class="ls-field">
+      <span class="ls-label">ならび</span>
+      <div id="alignChips" class="ls-chips" role="radiogroup" aria-label="ならび"></div>
+    </div>
+    <div id="capRow" class="ls-field">
+      <span class="ls-label">先の形</span>
+      <div id="capChips" class="ls-chips" role="radiogroup" aria-label="先の形"></div>
+    </div>
+  </section>
+
+  <section class="ls-panel tab-body" data-body="words" hidden>
+    <label class="ls-field">
+      <span class="ls-label">言葉 <small>（なくてもOK）</small></span>
+      <input id="word" class="ls-input" maxlength="16" placeholder="例：ママ" autocomplete="off" enterkeyhint="done">
+    </label>
+    <label class="ls-field">
+      <span class="ls-label">ひとこと <small>（日付・なまえなど）</small></span>
+      <input id="sub" class="ls-input" maxlength="28" placeholder="例：2026.12.05 はじめての言葉" autocomplete="off" enterkeyhint="done">
+    </label>
+    <div id="subIdeas" class="ls-chips"></div>
+    <div class="ls-field">
+      <span class="ls-label">置く所</span>
+      <div id="placeChips" class="ls-chips" role="radiogroup" aria-label="置く所"></div>
+    </div>
+    <div class="ls-field">
+      <span class="ls-label">字</span>
+      <div id="fontChips" class="ls-chips" role="radiogroup" aria-label="字"></div>
+    </div>
+    <label class="range"><span class="ls-label">字の大きさ</span><input id="textSize" type="range" min="0.5" max="1.5" step="0.05"></label>
+  </section>
+
+  <section class="ls-panel tab-body" data-body="color" hidden>
+    <div class="ls-field">
+      <span class="ls-label">波形</span>
+      <div id="colorSwatches" class="ls-swatches" role="radiogroup" aria-label="波形の色"></div>
+    </div>
+    <div class="ls-field">
+      <span class="ls-label">背景</span>
+      <div id="backSwatches" class="ls-swatches" role="radiogroup" aria-label="背景の色"></div>
+      <p id="backHint" class="ls-hint">市松もようは、すけた背景（スタンプ向き）。</p>
+    </div>
+    <div class="ls-field">
+      <span class="ls-label">写真を背景に</span>
+      <div class="ls-actions">
+        <label class="ls-button file-button">
+          <span class="ls-icon" data-icon="image" aria-hidden="true"></span>写真をえらぶ
+          <input id="photoFile" type="file" accept="image/*" hidden>
+        </label>
+        <button id="photoFrame" class="ls-button" type="button" hidden><span class="ls-icon" data-icon="video" aria-hidden="true"></span>動画のこの場面</button>
+        <button id="photoClear" class="ls-button" type="button" hidden><span class="ls-icon" data-icon="close" aria-hidden="true"></span>写真をはずす</button>
+      </div>
+      <label id="veilRow" class="range" hidden><span class="ls-label">うすく重ねる</span><input id="veil" type="range" min="0" max="0.8" step="0.05"></label>
+      <p class="ls-hint">写真は絵の中に入れるだけで、どこにも送らず、この端末にも残しません。</p>
+    </div>
+  </section>
+
+  <section class="ls-panel tab-body" data-body="use" hidden>
+    <div id="presetChips" class="ls-chips" role="radiogroup" aria-label="使い道"></div>
+    <label id="placeRow" class="range"><span class="ls-label">高さ</span><input id="place" type="range" min="0" max="1" step="0.02"></label>
+    <p id="useHint" class="ls-hint"></p>
+  </section>
+</main>
+
+<div class="ls-sendbar">
+  <div class="ls-sendbar-inner">
+    <p id="saveStatus" class="ls-status" aria-live="polite"></p>
+    <div class="ls-sendbar-row">
+      <button id="saveSvg" class="ls-send ls-send-secondary" type="button" disabled>SVG</button>
+      <button id="savePng" class="ls-send" type="button" disabled><span class="ls-icon" data-icon="save" aria-hidden="true"></span><span id="savePngLabel">まず音をえらぶ</span></button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js?v=202612062037"></script>
+<!-- 電波がなくても開けるように（sw.js） -->
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
+</body>
+</html>
